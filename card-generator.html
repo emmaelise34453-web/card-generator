@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>产品经理个人介绍卡片生成器</title>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif;
+      background: linear-gradient(135deg, #ECFDF5 0%, #D1FAE5 100%);
+      min-height: 100vh;
+      padding: 40px 20px;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    .header h1 {
+      font-size: 36px;
+      font-weight: 700;
+      color: #064E3B;
+      margin: 0 0 12px 0;
+    }
+
+    .header p {
+      font-size: 16px;
+      color: #065F46;
+      margin: 0;
+    }
+
+    .content {
+      display: grid;
+      grid-template-columns: 450px 1fr;
+      gap: 40px;
+      align-items: start;
+    }
+
+    @media (max-width: 1200px) {
+      .content {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .panel {
+      background: white;
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    .panel-title {
+      font-size: 18px;
+      font-weight: 600;
+      color: #064E3B;
+      margin: 0 0 20px 0;
+    }
+
+    /* Avatar Section */
+    .avatar-preview {
+      width: 120px;
+      height: 120px;
+      margin: 0 auto 20px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 4px solid #10B981;
+      background: linear-gradient(135deg, #ECFDF5 0%, #D1FAE5 100%);
+    }
+
+    .avatar-preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .avatar-placeholder {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .avatar-placeholder span {
+      font-size: 48px;
+      opacity: 0.5;
+    }
+
+    .avatar-actions {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+    }
+
+    .btn-secondary {
+      background: white;
+      color: #064E3B;
+      border: 2px solid #10B981;
+    }
+
+    .btn-secondary:hover {
+      background: #ECFDF5;
+    }
+
+    .btn-danger {
+      background: #FEF2F2;
+      color: #DC2626;
+    }
+
+    .btn-danger:hover {
+      background: #FEE2E2;
+    }
+
+    .btn-large {
+      width: 100%;
+      padding: 16px 24px;
+      font-size: 18px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+    }
+
+    .hint {
+      margin-top: 16px;
+      font-size: 12px;
+      color: #6B7280;
+      text-align: center;
+    }
+
+    /* Form */
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 14px;
+      font-weight: 500;
+      color: #064E3B;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="tel"],
+    textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #A7F3D0;
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: inherit;
+      transition: all 0.2s;
+      background: white;
+    }
+
+    input:focus,
+    textarea:focus {
+      outline: none;
+      border-color: #10B981;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+    }
+
+    input::placeholder,
+    textarea::placeholder {
+      color: #9CA3AF;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 80px;
+    }
+
+    .char-count {
+      display: block;
+      text-align: right;
+      font-size: 12px;
+      color: #6B7280;
+      margin-top: 4px;
+    }
+
+    /* Preview */
+    .preview-area {
+      position: sticky;
+      top: 40px;
+    }
+
+    .preview-title {
+      font-size: 24px;
+      font-weight: 600;
+      color: #064E3B;
+      margin: 0 0 20px 0;
+    }
+
+    .preview-container {
+      background: white;
+      padding: 40px;
+      border-radius: 16px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 500px;
+    }
+
+    /* Card Design */
+    .card {
+      position: relative;
+      width: 600px;
+      height: 350px;
+      background: linear-gradient(135deg, #ECFDF5 0%, #D1FAE5 100%);
+      border-radius: 16px;
+      padding: 30px;
+      box-shadow:
+        0 4px 6px -1px rgba(16, 185, 129, 0.1),
+        0 2px 4px -1px rgba(16, 185, 129, 0.06),
+        0 10px 15px -3px rgba(16, 185, 129, 0.1);
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+
+    .card-decorative-bar {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+      background: linear-gradient(to bottom, #10B981, #34D399);
+    }
+
+    .card-background-pattern {
+      position: absolute;
+      right: 20px;
+      top: 20px;
+      width: 100px;
+      height: 100px;
+      background: radial-gradient(circle, rgba(16, 185, 129, 0.1) 1px, transparent 1px);
+      background-size: 10px 10px;
+      opacity: 0.5;
+    }
+
+    .card-content {
+      display: flex;
+      gap: 30px;
+      height: 100%;
+      align-items: center;
+    }
+
+    .card-avatar-container {
+      flex-shrink: 0;
+      width: 120px;
+      height: 120px;
+    }
+
+    .card-avatar {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 4px solid #10B981;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+    }
+
+    .card-avatar-placeholder {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 4px solid #10B981;
+    }
+
+    .card-avatar-placeholder span {
+      font-size: 48px;
+      opacity: 0.8;
+    }
+
+    .card-info {
+      flex: 1;
+      color: #064E3B;
+    }
+
+    .card-name {
+      font-size: 28px;
+      font-weight: 700;
+      margin: 0 0 8px 0;
+      color: #064E3B;
+    }
+
+    .card-title {
+      font-size: 16px;
+      color: #065F46;
+      margin: 0 0 16px 0;
+      font-weight: 500;
+    }
+
+    .card-divider {
+      height: 2px;
+      background: linear-gradient(to right, #10B981, transparent);
+      margin-bottom: 16px;
+    }
+
+    .card-bio {
+      font-size: 14px;
+      line-height: 1.6;
+      color: #065F46;
+      margin: 0 0 20px 0;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .card-contact {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .card-contact-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      color: #065F46;
+    }
+
+    .card-contact-icon {
+      font-size: 16px;
+    }
+
+    .card-star {
+      position: absolute;
+      right: 20px;
+      top: 20px;
+      font-size: 80px;
+      color: rgba(16, 185, 129, 0.05);
+      pointer-events: none;
+    }
+
+    .preview-hint {
+      margin-top: 16px;
+      font-size: 14px;
+      color: #6B7280;
+      text-align: center;
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <h1>🎨 产品经理个人介绍卡片生成器</h1>
+      <p>快速创建专业的个人介绍卡片，支持导出为高清图片</p>
+    </header>
+
+    <div class="content">
+      <!-- 左侧：表单和设置 -->
+      <div class="sidebar">
+        <!-- 头像设置 -->
+        <div class="panel">
+          <h3 class="panel-title">🖼️ 头像设置</h3>
+          <div class="avatar-preview">
+            <img id="avatarPreview" class="hidden" alt="头像预览">
+            <div id="avatarPlaceholder" class="avatar-placeholder">
+              <span>👤</span>
+            </div>
+          </div>
+          <div class="avatar-actions">
+            <button class="btn btn-primary" onclick="document.getElementById('fileInput').click()">
+              📤 上传图片
+            </button>
+            <button class="btn btn-secondary" onclick="generateRandomAvatar()">
+              🎲 随机生成
+            </button>
+            <button id="removeAvatarBtn" class="btn btn-danger hidden" onclick="removeAvatar()">
+              🗑️ 移除
+            </button>
+          </div>
+          <input type="file" id="fileInput" class="hidden" accept="image/*" onchange="handleFileUpload(event)">
+          <p class="hint">支持 JPG、PNG 格式，建议正方形图片，大小不超过 2MB</p>
+        </div>
+
+        <!-- 信息填写 -->
+        <div class="panel">
+          <h3 class="panel-title">📝 填写信息</h3>
+
+          <div class="form-group">
+            <label>姓名 *</label>
+            <input type="text" id="name" placeholder="请输入您的姓名" oninput="updateCard()">
+          </div>
+
+          <div class="form-group">
+            <label>职位 / 头衔</label>
+            <input type="text" id="title" placeholder="例如：高级产品经理" oninput="updateCard()">
+          </div>
+
+          <div class="form-group">
+            <label>公司</label>
+            <input type="text" id="company" placeholder="例如：字节跳动" oninput="updateCard()">
+          </div>
+
+          <div class="form-group">
+            <label>个人简介</label>
+            <textarea id="bio" placeholder="简要介绍您的专业背景和特长..." rows="4" maxlength="150" oninput="updateCard()"></textarea>
+            <span class="char-count"><span id="bioCount">0</span>/150</span>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>📧 邮箱</label>
+              <input type="email" id="email" placeholder="your@email.com" oninput="updateCard()">
+            </div>
+            <div class="form-group">
+              <label>📱 电话</label>
+              <input type="tel" id="phone" placeholder="138-0000-0000" oninput="updateCard()">
+            </div>
+          </div>
+        </div>
+
+        <!-- 导出按钮 -->
+        <button class="btn btn-primary btn-large" onclick="exportCard()">
+          <span>📥</span>
+          <span>导出为 PNG</span>
+        </button>
+      </div>
+
+      <!-- 右侧：实时预览 -->
+      <div class="preview-area">
+        <h3 class="preview-title">实时预览</h3>
+        <div class="preview-container">
+          <div id="cardContainer">
+            <div class="card">
+              <div class="card-decorative-bar"></div>
+              <div class="card-background-pattern"></div>
+
+              <div class="card-content">
+                <div class="card-avatar-container">
+                  <img id="cardAvatar" class="card-avatar hidden" alt="头像">
+                  <div id="cardAvatarPlaceholder" class="card-avatar-placeholder">
+                    <span>👤</span>
+                  </div>
+                </div>
+
+                <div class="card-info">
+                  <h2 class="card-name" id="cardName">您的姓名</h2>
+                  <p class="card-title" id="cardTitle"></p>
+
+                  <div class="card-divider"></div>
+
+                  <p class="card-bio" id="cardBio">在此处填写您的个人简介...</p>
+
+                  <div class="card-contact">
+                    <div class="card-contact-item hidden" id="emailItem">
+                      <span class="card-contact-icon">📧</span>
+                      <span id="cardEmail"></span>
+                    </div>
+                    <div class="card-contact-item hidden" id="phoneItem">
+                      <span class="card-contact-icon">📱</span>
+                      <span id="cardPhone"></span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card-star">✦</div>
+            </div>
+          </div>
+        </div>
+        <p class="preview-hint">💡 预览会实时更新，点击"导出为 PNG"按钮下载图片</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 当前头像数据
+    let currentAvatar = null;
+
+    // 更新卡片内容
+    function updateCard() {
+      const name = document.getElementById('name').value || '您的姓名';
+      const title = document.getElementById('title').value;
+      const company = document.getElementById('company').value;
+      const bio = document.getElementById('bio').value || '在此处填写您的个人简介...';
+      const email = document.getElementById('email').value;
+      const phone = document.getElementById('phone').value;
+
+      // 更新文本
+      document.getElementById('cardName').textContent = name;
+      document.getElementById('cardTitle').textContent = title + (title && company ? ' @ ' : '') + company;
+      document.getElementById('cardBio').textContent = bio;
+
+      // 更新联系方式
+      const emailItem = document.getElementById('emailItem');
+      const phoneItem = document.getElementById('phoneItem');
+
+      if (email) {
+        document.getElementById('cardEmail').textContent = email;
+        emailItem.classList.remove('hidden');
+      } else {
+        emailItem.classList.add('hidden');
+      }
+
+      if (phone) {
+        document.getElementById('cardPhone').textContent = phone;
+        phoneItem.classList.remove('hidden');
+      } else {
+        phoneItem.classList.add('hidden');
+      }
+
+      // 更新字符计数
+      document.getElementById('bioCount').textContent = document.getElementById('bio').value.length;
+    }
+
+    // 处理文件上传
+    function handleFileUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      if (!file.type.startsWith('image/')) {
+        alert('请选择图片文件');
+        return;
+      }
+
+      if (file.size > 2 * 1024 * 1024) {
+        alert('图片大小不能超过 2MB');
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        currentAvatar = e.target.result;
+        updateAvatarDisplay(currentAvatar);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // 生成随机头像
+    function generateRandomAvatar() {
+      const seed = Math.random().toString(36).substring(7);
+      const avatarUrl = `https://api.dicebear.com/9.x/adventurer/svg?seed=${seed}`;
+
+      // 将 SVG 转换为 base64
+      fetch(avatarUrl)
+        .then(response => response.text())
+        .then(svgText => {
+          const base64 = btoa(svgText);
+          currentAvatar = `data:image/svg+xml;base64,${base64}`;
+          updateAvatarDisplay(currentAvatar);
+        })
+        .catch(() => {
+          // 如果 fetch 失败，直接使用 URL
+          currentAvatar = avatarUrl;
+          updateAvatarDisplay(currentAvatar);
+        });
+    }
+
+    // 更新头像显示
+    function updateAvatarDisplay(avatarSrc) {
+      // 更新预览区域
+      const preview = document.getElementById('avatarPreview');
+      const placeholder = document.getElementById('avatarPlaceholder');
+      const removeBtn = document.getElementById('removeAvatarBtn');
+
+      preview.src = avatarSrc;
+      preview.classList.remove('hidden');
+      placeholder.classList.add('hidden');
+      removeBtn.classList.remove('hidden');
+
+      // 更新卡片中的头像
+      const cardAvatar = document.getElementById('cardAvatar');
+      const cardPlaceholder = document.getElementById('cardAvatarPlaceholder');
+
+      cardAvatar.src = avatarSrc;
+      cardAvatar.classList.remove('hidden');
+      cardPlaceholder.classList.add('hidden');
+    }
+
+    // 移除头像
+    function removeAvatar() {
+      currentAvatar = null;
+      document.getElementById('fileInput').value = '';
+
+      // 重置预览区域
+      document.getElementById('avatarPreview').classList.add('hidden');
+      document.getElementById('avatarPlaceholder').classList.remove('hidden');
+      document.getElementById('removeAvatarBtn').classList.add('hidden');
+
+      // 重置卡片头像
+      document.getElementById('cardAvatar').classList.add('hidden');
+      document.getElementById('cardAvatarPlaceholder').classList.remove('hidden');
+    }
+
+    // 导出卡片
+    async function exportCard() {
+      const name = document.getElementById('name').value;
+      if (!name) {
+        alert('请先填写姓名');
+        return;
+      }
+
+      const card = document.getElementById('cardContainer');
+
+      try {
+        const canvas = await html2canvas(card.firstElementChild, {
+          scale: 3,
+          useCORS: true,
+          allowTaint: true,
+          backgroundColor: null,
+        });
+
+        canvas.toBlob((blob) => {
+          if (blob) {
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `${name}-card-${Date.now()}.png`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+          }
+        }, 'image/png');
+      } catch (error) {
+        console.error('导出失败:', error);
+        alert('导出失败，请重试');
+      }
+    }
+  </script>
+</body>
+</html>
